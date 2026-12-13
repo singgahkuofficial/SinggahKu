@@ -14,6 +14,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        URL::forceScheme('https');
+        if (
+            $this->app->environment('production') ||
+            request()->header('x-forwarded-proto') === 'https' ||
+            request()->server('HTTP_X_FORWARDED_PROTO') === 'https'
+        ) {
+            URL::forceScheme('https');
+        }
     }
 }
