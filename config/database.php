@@ -58,9 +58,12 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-            PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-            PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false,
-            ]) : [],
+                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA', file_exists('/etc/ssl/certs/ca-certificates.crt') ? '/etc/ssl/certs/ca-certificates.crt' : null),
+            ], fn ($value) => !is_null($value) && $value !== '') + (
+                defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')
+                    ? [PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => false]
+                    : []
+            ) : [],
         ],
 
         'mariadb' => [
